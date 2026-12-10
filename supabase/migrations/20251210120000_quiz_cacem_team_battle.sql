@@ -1,0 +1,2 @@
+-- Applied on Supabase project captainwan (elckjrjqpfsobegkzsgg)
+-- See apply_migration quiz_cacem_team_battle_v2

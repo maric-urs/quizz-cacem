@@ -1,0 +1,155 @@
+import type { Question } from './types'
+
+export const QUIZ_TITLE = 'Team battle : Qui sera le champion'
+
+export const QUESTIONS: Question[] = [
+  {
+    id: 1,
+    title: 'Question 1',
+    body: [
+      "Je suis née à la fin de l'année 2000.",
+      "Je rassemble aujourd'hui quatre communes du Centre de la Martinique.",
+      'Mon acronyme commence par la lettre C.',
+      'Je suis un établissement public de coopération intercommunale.',
+      'Qui suis-je ?',
+    ],
+    choices: [
+      "Communauté d'Agglomération des Communes de l'Est de la Martinique.",
+      "Comité d'Agglomération Central et Économique de la Martinique.",
+      "Conseil d'Administration des Collectivités Environnementales de Martinique.",
+      "Communauté d'Agglomération du Centre de la Martinique.",
+    ],
+    correctIndex: 3,
+    explanation: 'La Communauté d\'Agglomération du Centre de la Martinique — CACEM.',
+  },
+  {
+    id: 2,
+    title: 'Question 2',
+    body: [
+      'Avant ma création, une structure intercommunale existait déjà.',
+      "Elle avait notamment pour objectif d'améliorer le traitement des déchets.",
+      'Elle a été créée en avril 1997.',
+      'Le S est la première lettre de mon acronyme.',
+      'Quel était son nom ?',
+    ],
+    choices: [
+      "Syndicat d'Initiative et de Coopération Économique du Centre.",
+      'Service Intercommunal de Coordination des Équipements de Martinique.',
+      'Syndicat Intercommunal du Centre de la Martinique.',
+      "Société Intercommunale de Collecte et d'Environnement de Martinique.",
+    ],
+    correctIndex: 2,
+    explanation: 'Le Syndicat Intercommunal du Centre de la Martinique.',
+  },
+  {
+    id: 3,
+    title: 'Question 3',
+    body: [
+      'Nous sommes quatre.',
+      'Nous appartenons au territoire Centre de la Martinique.',
+      'Nous sommes membres de la CACEM.',
+      'Parmi nous se trouvent Fort-de-France, Le Lamentin et Saint-Joseph.',
+      'Quelle est la quatrième commune ?',
+    ],
+    choices: ['Case-Pilote.', 'Schoelcher', 'Ducos.', 'Le Robert.'],
+    correctIndex: 1,
+    explanation: 'Schoelcher.',
+  },
+  {
+    id: 4,
+    title: 'Question 4',
+    body: [
+      'Mon acronyme comporte six lettres.',
+      'Je concerne les milieux aquatiques.',
+      'Je concerne également les inondations.',
+      'La CACEM compte cette compétence parmi ses compétences obligatoires.',
+      'Qui suis-je ?',
+    ],
+    choices: [
+      'Gestion des Milieux Aquatiques et Prévention des Inondations.',
+      'Gestion des Équipements Maritimes et Aménagement des Ports Insulaires.',
+      "Groupement d'Entretien des Marais et Protection des Infrastructures.",
+      'Gestion Environnementale des Montagnes et Prévention des Incendies.',
+    ],
+    correctIndex: 0,
+    explanation: 'GEMAPI — Gestion des Milieux Aquatiques et Prévention des Inondations.',
+  },
+  {
+    id: 5,
+    title: 'Question 5',
+    body: [
+      'Je concerne les eaux.',
+      'Je suis liée aux précipitations.',
+      'Je concerne les zones urbaines.',
+      'Mon acronyme commence par la lettre G.',
+      'Qui suis-je ?',
+    ],
+    choices: [
+      'Gouvernance des Énergies Propres Urbaines.',
+      'Gestion des Équipements Périurbains et Urbains.',
+      'Gestion des Espaces Publics Urbains.',
+      'Gestion des Eaux Pluviales Urbaines.',
+    ],
+    correctIndex: 3,
+    explanation: 'Gestion des Eaux Pluviales Urbaines.',
+  },
+  {
+    id: 6,
+    title: 'Question 6',
+    body: [
+      'Je concerne les entreprises.',
+      'Je peux accompagner leur développement.',
+      "La CACEM intervient notamment en matière de conseil, d'information et d'accompagnement.",
+      'Je relève du développement économique.',
+      'Qui suis-je ?',
+    ],
+    choices: [
+      "L'accompagnement des entreprises.",
+      "L'importation exclusive de matériaux de construction.",
+      'La gestion directe des grandes surfaces commerciales.',
+      "La fixation des taux d'intérêt bancaires.",
+    ],
+    correctIndex: 0,
+    explanation: "L'accompagnement des entreprises.",
+  },
+  {
+    id: 7,
+    title: 'Question 7',
+    body: ["Depuis quelle année la CACEM n'exerce-t-elle plus la compétence transport ?"],
+    choices: ['Depuis 2012', 'Depuis 2014', 'Depuis 2017', 'Depuis 2020'],
+    correctIndex: 2,
+    explanation:
+      "Depuis 2017 — Martinique Transport s'est substitué à la CACEM à compter du 1er juillet 2017.",
+  },
+  {
+    id: 8,
+    title: 'Question 8',
+    body: [
+      'Combien de compétences obligatoires la CACEM présente-t-elle sur son site institutionnel ?',
+    ],
+    choices: ['5', '8', '10', '15'],
+    correctIndex: 2,
+    explanation: '10 compétences obligatoires.',
+  },
+  {
+    id: 9,
+    title: 'Question 9',
+    body: ['Laquelle de ces compétences est facultative ?'],
+    choices: [
+      'Développement économique',
+      'GEMAPI',
+      'Nettoiement de la voirie',
+      'Politique de la Ville',
+    ],
+    correctIndex: 2,
+    explanation: 'Le nettoiement de la voirie est facultatif.',
+  },
+  {
+    id: 10,
+    title: 'Question 10',
+    body: ['Combien de membres composent le Conseil communautaire de la CACEM ?'],
+    choices: ['54', '55', '56', '57'],
+    correctIndex: 2,
+    explanation: '56 membres.',
+  },
+]
