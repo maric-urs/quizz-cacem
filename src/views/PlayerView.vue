@@ -136,12 +136,12 @@ const needsJoinForm = computed(() => !joined.value && !joining.value)
 </script>
 
 <template>
-  <QuizLayout badge="Espace participant">
+  <QuizLayout>
     <section
       v-if="needsJoinForm"
       class="rounded-3xl bg-gradient-to-br from-fuchsia-600 to-[#5b21b6] p-6 text-white"
     >
-      <h2 class="mb-4 text-xl font-bold">Connexion à la salle {{ codeRef || '—' }}</h2>
+      <h2 class="mb-4 text-xl font-bold">Salle {{ codeRef || '—' }}</h2>
       <input
         v-model="name"
         class="mb-3 w-full rounded-xl bg-white px-4 py-3 text-slate-900"

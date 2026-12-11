@@ -143,20 +143,40 @@ export function computeReveal(
   }
 }
 
-export async function fetchRoomStateByCode(code: string): Promise<RoomPublicState | null> {
+export async function fetchRoomBundleByCode(
+  code: string,
+): Promise<{ state: RoomPublicState; roomId: string } | null> {
   const { data: room, error } = await supabase
     .from('quiz_rooms')
     .select('id, code, phase, question_index, question_started_at, reveal')
     .eq('code', code.toUpperCase())
     .maybeSingle()
   if (error || !room) return null
-  return buildState(room as RoomRow, code.toUpperCase())
+  const state = await buildState(room as RoomRow, code.toUpperCase())
+  return { state, roomId: room.id }
+}
+
+export async function fetchRoomStateByCode(code: string): Promise<RoomPublicState | null> {
+  const bundle = await fetchRoomBundleByCode(code)
+  return bundle?.state ?? null
 }
 
 export async function buildState(room: RoomRow, code: string): Promise<RoomPublicState> {
+  const needAnswers = room.phase === 'question'
+  const playersPromise = supabase
+    .from('quiz_players')
+    .select('id, name, team, score')
+    .eq('room_id', room.id)
+  const answersPromise = needAnswers
+    ? supabase
+        .from('quiz_answers')
+        .select('player_id, question_index, choice_index, answered_at')
+        .eq('room_id', room.id)
+    : Promise.resolve({ data: [] as AnswerRow[], error: null })
+
   const [{ data: players, error: pErr }, { data: answers, error: aErr }] = await Promise.all([
-    supabase.from('quiz_players').select('id, name, team, score').eq('room_id', room.id),
-    supabase.from('quiz_answers').select('player_id, question_index, choice_index, answered_at').eq('room_id', room.id),
+    playersPromise,
+    answersPromise,
   ])
   if (pErr) console.error('quiz_players', pErr)
   if (aErr) console.error('quiz_answers', aErr)
@@ -214,36 +234,43 @@ export async function fetchRoomState(roomId: string, code: string) {
   return buildState(room as RoomRow, code)
 }
 
-export function subscribeRoom(roomId: string, code: string, onState: (s: RoomPublicState) => void) {
-  const refresh = async () => {
-    const s = await fetchRoomState(roomId, code)
-    if (s) onState(s)
+export function subscribeRoom(
+  roomId: string,
+  code: string,
+  onState: (s: RoomPublicState) => void,
+  options?: { watchAnswers?: boolean },
+) {
+  let debounce: ReturnType<typeof setTimeout> | null = null
+  const refresh = () => {
+    if (debounce) clearTimeout(debounce)
+    debounce = setTimeout(async () => {
+      const s = await fetchRoomState(roomId, code)
+      if (s) onState(s)
+    }, 350)
   }
 
-  const channel = supabase
-    .channel(`quiz-room-${roomId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'quiz_rooms', filter: `id=eq.${roomId}` },
-      refresh,
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'quiz_players', filter: `room_id=eq.${roomId}` },
-      refresh,
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'quiz_answers', filter: `room_id=eq.${roomId}` },
-      refresh,
-    )
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') void refresh()
-    })
+  const channel = supabase.channel(`quiz-${roomId.slice(0, 8)}`).on(
+    'postgres_changes',
+    { event: 'UPDATE', schema: 'public', table: 'quiz_rooms', filter: `id=eq.${roomId}` },
+    refresh,
+  ).on(
+    'postgres_changes',
+    { event: 'INSERT', schema: 'public', table: 'quiz_players', filter: `room_id=eq.${roomId}` },
+    refresh,
+  )
 
-  void refresh()
+  if (options?.watchAnswers) {
+    channel.on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'quiz_answers', filter: `room_id=eq.${roomId}` },
+      refresh,
+    )
+  }
+
+  channel.subscribe()
 
   return () => {
+    if (debounce) clearTimeout(debounce)
     void supabase.removeChannel(channel)
   }
 }

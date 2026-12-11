@@ -25,7 +25,7 @@ async function createGame() {
     localStorage.setItem(`quizRoomId:${row.code}`, row.room_id)
     router.push({ name: 'host', params: { code: row.code } })
   } catch {
-    error.value = 'Impossible de créer la partie Supabase.'
+    error.value = 'Création impossible.'
   } finally {
     loadingHost.value = false
   }
@@ -34,11 +34,11 @@ async function createGame() {
 async function joinPlayer() {
   const code = joinCode.value.trim()
   if (code.length < 4) {
-    error.value = 'Code salle à 4 chiffres requis.'
+    error.value = 'Code à 4 chiffres.'
     return
   }
   if (!name.value.trim()) {
-    error.value = 'Indiquez votre prénom ou pseudo.'
+    error.value = 'Prénom requis.'
     return
   }
   loadingJoin.value = true
@@ -55,11 +55,11 @@ async function joinPlayer() {
     })
   } catch (e: unknown) {
     if (supabaseErrorIncludes(e, 'GAME_STARTED')) {
-      error.value = 'Cette partie a déjà commencé. Demandez un nouveau code à l’animateur.'
+      error.value = 'Partie déjà lancée.'
     } else if (supabaseErrorIncludes(e, 'ROOM_NOT_FOUND')) {
-      error.value = 'Code salle incorrect.'
+      error.value = 'Code incorrect.'
     } else {
-      error.value = 'Impossible de rejoindre la battle.'
+      error.value = 'Connexion impossible.'
     }
   } finally {
     loadingJoin.value = false
@@ -68,74 +68,47 @@ async function joinPlayer() {
 </script>
 
 <template>
-  <QuizLayout
-    badge="10 questions · 1 000 à 250 pts"
-    show-nav
-  >
-    <section
-      class="rounded-3xl bg-gradient-to-br from-fuchsia-600 to-[#5b21b6] p-6 text-white shadow-2xl"
-    >
-      <div class="mb-4 flex items-center justify-between gap-2">
-        <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase">
-          Espace participant
-        </span>
-        <span class="text-sm font-medium">10 Questions · 1 000 à 250 pts</span>
-      </div>
-
-      <h2 class="mb-4 text-2xl font-extrabold">Rejoindre la battle en direct</h2>
-
-      <div class="space-y-4">
-        <div>
-          <label class="text-xs font-bold uppercase text-white/80">Code salle à 4 chiffres</label>
-          <input
-            v-model="joinCode"
-            inputmode="numeric"
-            maxlength="4"
-            placeholder="Ex. 4829"
-            class="mt-1 w-full rounded-xl border-0 bg-white px-4 py-3 text-lg font-bold tracking-widest text-slate-900"
-          />
-          <p class="mt-1 text-xs text-white/70">Affiché sur l’écran géant · porté par l’animateur</p>
-        </div>
-
-        <div>
-          <label class="text-xs font-bold uppercase text-white/80">Votre prénom ou pseudo</label>
-          <input
-            v-model="name"
-            maxlength="24"
-            placeholder="Ex. Marie-Line, Sandrine, Élodie…"
-            class="mt-1 w-full rounded-xl border-0 bg-white px-4 py-3 text-slate-900"
-          />
-        </div>
-
+  <QuizLayout show-nav>
+    <section class="rounded-2xl bg-gradient-to-br from-fuchsia-600 to-[#5b21b6] p-5 text-white">
+      <h2 class="mb-4 text-xl font-bold">Joueur</h2>
+      <div class="space-y-3">
+        <input
+          v-model="joinCode"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="Code salle"
+          class="w-full rounded-xl border-0 bg-white px-4 py-3 text-lg font-bold tracking-widest text-slate-900"
+        />
+        <input
+          v-model="name"
+          maxlength="24"
+          placeholder="Prénom"
+          class="w-full rounded-xl border-0 bg-white px-4 py-3 text-slate-900"
+        />
         <TeamPicker v-model="team" />
-
         <button
           type="button"
-          class="w-full rounded-full bg-white py-4 text-lg font-bold text-fuchsia-700 shadow-lg disabled:opacity-50"
+          class="w-full rounded-full bg-white py-3 font-bold text-fuchsia-700 disabled:opacity-50"
           :disabled="loadingJoin"
           @click="joinPlayer"
         >
-          {{ loadingJoin ? 'Connexion…' : 'Entrer dans la battle →' }}
+          {{ loadingJoin ? '…' : 'Jouer' }}
         </button>
       </div>
     </section>
 
-    <section class="rounded-3xl border border-white/15 bg-white/10 p-5 text-white backdrop-blur">
-      <h3 class="text-lg font-bold">Animateur · écran maître</h3>
-      <p class="mt-2 text-sm text-white/80">
-        Créez la salle, pilotez depuis votre téléphone et projetez
-        <code class="rounded bg-black/30 px-1">/ecran/CODE</code>.
-      </p>
+    <section class="rounded-2xl border border-white/15 bg-white/10 p-4 text-white">
+      <h3 class="font-bold">Animateur</h3>
       <button
         type="button"
-        class="mt-4 w-full rounded-full bg-amber-400 py-3 font-bold text-slate-900 disabled:opacity-50"
+        class="mt-3 w-full rounded-full bg-amber-400 py-3 font-bold text-slate-900 disabled:opacity-50"
         :disabled="loadingHost"
         @click="createGame"
       >
-        {{ loadingHost ? 'Création…' : 'Créer une battle (animateur)' }}
+        {{ loadingHost ? '…' : 'Créer une salle' }}
       </button>
     </section>
 
-    <p v-if="error" class="text-center text-sm font-medium text-amber-200">{{ error }}</p>
+    <p v-if="error" class="text-center text-sm text-amber-200">{{ error }}</p>
   </QuizLayout>
 </template>

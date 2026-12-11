@@ -6,7 +6,7 @@ const team = defineModel<string>({ required: true })
 
 <template>
   <div>
-    <p class="mb-2 text-xs font-bold uppercase tracking-wide text-white/80">Votre équipe</p>
+    <p class="mb-2 text-xs font-semibold text-white/80">Équipe</p>
     <div class="mb-2 grid grid-cols-2 gap-2">
       <button
         v-for="t in TEAMS"

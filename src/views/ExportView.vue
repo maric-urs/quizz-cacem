@@ -14,11 +14,11 @@ async function download() {
   const code = roomCode.value.trim()
   const pin = exportPin.value.trim()
   if (code.length < 4) {
-    error.value = 'Indiquez le code salle à 4 chiffres.'
+    error.value = 'Code salle requis.'
     return
   }
   if (!pin) {
-    error.value = 'Indiquez le code export.'
+    error.value = 'Code export requis.'
     return
   }
   loading.value = true
@@ -28,18 +28,13 @@ async function download() {
       p_pin: pin,
     })
     if (rpcError) {
-      if (rpcError.message.includes('INVALID_PIN')) {
-        error.value = 'Code export incorrect.'
-      } else if (rpcError.message.includes('ROOM_NOT_FOUND')) {
-        error.value = 'Salle introuvable.'
-      } else {
-        error.value = 'Export impossible.'
-      }
+      if (rpcError.message.includes('INVALID_PIN')) error.value = 'Code export incorrect.'
+      else if (rpcError.message.includes('ROOM_NOT_FOUND')) error.value = 'Salle introuvable.'
+      else error.value = 'Export impossible.'
       return
     }
     const payload = data as ExportPayload
-    const csv = buildResultsCsv(payload)
-    downloadCsv(`quiz-cacem-${payload.code}.csv`, csv)
+    downloadCsv(`quiz-${payload.code}.csv`, buildResultsCsv(payload))
   } finally {
     loading.value = false
   }
@@ -47,44 +42,31 @@ async function download() {
 </script>
 
 <template>
-  <QuizLayout badge="Export résultats (organisateur)">
-    <section class="rounded-3xl bg-white p-6 text-slate-900 shadow-xl">
-      <h2 class="text-xl font-bold text-fuchsia-700">Télécharger le CSV</h2>
-      <p class="mt-2 text-sm text-slate-600">
-        Réservé aux organisateurs : saisissez le
-        <strong>code export</strong> (fourni par l’équipe CACEM) et le code de la salle jouée.
-      </p>
-
-      <div class="mt-6 space-y-4">
-        <div>
-          <label class="text-xs font-bold uppercase text-slate-500">Code export</label>
-          <input
-            v-model="exportPin"
-            type="password"
-            autocomplete="off"
-            placeholder="Code organisateur"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3"
-            @keyup.enter="download"
-          />
-        </div>
-        <div>
-          <label class="text-xs font-bold uppercase text-slate-500">Code salle (4 chiffres)</label>
-          <input
-            v-model="roomCode"
-            inputmode="numeric"
-            maxlength="4"
-            placeholder="Ex. 4829"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold tracking-widest"
-            @keyup.enter="download"
-          />
-        </div>
+  <QuizLayout>
+    <section class="rounded-2xl bg-white p-5 text-slate-900">
+      <h2 class="text-lg font-bold">Export CSV</h2>
+      <div class="mt-4 space-y-3">
+        <input
+          v-model="exportPin"
+          type="password"
+          autocomplete="off"
+          placeholder="Code export"
+          class="w-full rounded-xl border border-slate-200 px-4 py-3"
+        />
+        <input
+          v-model="roomCode"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="Code salle"
+          class="w-full rounded-xl border border-slate-200 px-4 py-3 font-bold tracking-widest"
+        />
         <button
           type="button"
           class="w-full rounded-full bg-[#5b21b6] py-3 font-bold text-white disabled:opacity-50"
           :disabled="loading"
           @click="download"
         >
-          {{ loading ? 'Préparation…' : 'Télécharger le fichier CSV' }}
+          {{ loading ? '…' : 'Télécharger' }}
         </button>
         <p v-if="error" class="text-center text-sm text-rose-600">{{ error }}</p>
       </div>

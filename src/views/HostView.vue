@@ -16,7 +16,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const codeRef = computed(() => String(route.params.code ?? ''))
-const { state, roomId, loading, refresh } = useRoomByCode(codeRef)
+const { state, roomId, loading, refresh } = useRoomByCode(codeRef, 'host')
 const hostError = ref('')
 
 const hostSecret = ref('')
@@ -88,17 +88,12 @@ async function runHost(action: 'start' | 'close' | 'leaderboard' | 'next') {
 </script>
 
 <template>
-  <QuizLayout badge="Console animateur">
+  <QuizLayout>
     <section class="rounded-2xl bg-white p-4 text-slate-900 shadow-lg">
-      <p class="text-xs font-bold uppercase text-slate-500">Code salle</p>
       <p class="text-4xl font-black tracking-[0.25em] text-fuchsia-600">{{ codeRef || '…' }}</p>
-      <p v-if="!hostSecret" class="mt-2 text-sm text-amber-700">
-        Secret animateur absent — recréez la partie depuis cet appareil.
-      </p>
-      <p class="mt-3 text-xs text-slate-500">Grand écran</p>
-      <p class="break-all text-sm text-violet-700">{{ displayUrl }}</p>
-      <button type="button" class="mt-1 text-sm text-fuchsia-600 underline" @click="copyDisplayLink">
-        Copier le lien projection
+      <p v-if="!hostSecret" class="mt-2 text-sm text-amber-700">Recréez la salle sur cet appareil.</p>
+      <button type="button" class="mt-2 text-sm text-violet-700 underline" @click="copyDisplayLink">
+        Lien écran : {{ displayUrl }}
       </button>
     </section>
 
@@ -109,7 +104,7 @@ async function runHost(action: 'start' | 'close' | 'leaderboard' | 'next') {
       <LeaderboardPanel
         v-if="state.phase === 'lobby'"
         :players="state.players"
-        title="Joueurs inscrits"
+        title="Joueurs"
         light
       />
 
