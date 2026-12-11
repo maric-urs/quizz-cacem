@@ -4,9 +4,18 @@ import { useRouter } from 'vue-router'
 import QuizLayout from '@/components/QuizLayout.vue'
 import TeamPicker from '@/components/TeamPicker.vue'
 import { DEFAULT_TEAM } from '@/lib/teams'
+import { supabase } from '@/lib/supabase'
 import { createRoom } from '@/services/quizService'
 
 const router = useRouter()
+const supabaseOk = ref<boolean | null>(null)
+
+void supabase
+  .from('quiz_rooms')
+  .select('id', { count: 'exact', head: true })
+  .then(({ error }) => {
+    supabaseOk.value = !error
+  })
 const joinCode = ref('')
 const name = ref('')
 const team = ref(DEFAULT_TEAM)
@@ -48,7 +57,13 @@ function joinPlayer() {
 
 <template>
   <QuizLayout
-    badge="Supabase + Vercel · 10 questions · 1 000 à 250 pts"
+    :badge="
+      supabaseOk === null
+        ? 'Connexion Supabase…'
+        : supabaseOk
+          ? 'Supabase connecté · 10 questions · 1 000 à 250 pts'
+          : 'Supabase non connecté — vérifiez VITE_SUPABASE_*'
+    "
     show-nav
   >
     <section

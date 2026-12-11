@@ -28,9 +28,11 @@ Variables :
 
 ## Supabase
 
-Schéma : `quiz_rooms`, `quiz_players`, `quiz_answers` + fonctions RPC (`quiz_create_room`, `quiz_join_room`, `quiz_submit_answer`, `quiz_host_action`).
+**Projet dédié :** [quizz-cacem](https://supabase.com/dashboard/project/irtkkhzpvcamliotkacj) (`irtkkhzpvcamliotkacj`)
 
-Migration : `supabase/migrations/` (appliquée sur le projet lié).
+Tables : `quiz_rooms`, `quiz_players`, `quiz_answers` · RPC : `quiz_create_room`, `quiz_join_room`, `quiz_submit_answer`, `quiz_host_action` · Realtime activé.
+
+(L’ancien branchement sur **captainwan** a été retiré — ce projet sert à une autre application.)
 
 ## Vercel (en ligne)
 
