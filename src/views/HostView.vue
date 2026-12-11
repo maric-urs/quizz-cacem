@@ -16,7 +16,8 @@ import {
 const route = useRoute()
 const router = useRouter()
 const codeRef = computed(() => String(route.params.code ?? ''))
-const { state, roomId, loading } = useRoomByCode(codeRef)
+const { state, roomId, loading, refresh } = useRoomByCode(codeRef)
+const hostError = ref('')
 
 const hostSecret = ref('')
 const displayUrl = ref('')
@@ -59,6 +60,7 @@ async function runHost(action: 'start' | 'close' | 'leaderboard' | 'next') {
   const secret = hostSecret.value
   if (!code || !secret || !state.value) return
   busy.value = true
+  hostError.value = ''
   try {
     if (action === 'close' && roomId.value) {
       const qidx = state.value.questionIndex
@@ -70,10 +72,15 @@ async function runHost(action: 'start' | 'close' | 'leaderboard' | 'next') {
           .eq('room_id', roomId.value),
       ])
       const reveal = computeReveal(qidx, players ?? [], answers ?? [])
-      await hostAction(code, secret, 'close', reveal)
+      const ok = await hostAction(code, secret, 'close', reveal)
+      if (!ok) hostError.value = 'Impossible de clôturer (vérifiez que vous êtes bien l’animateur).'
     } else {
-      await hostAction(code, secret, action)
+      const ok = await hostAction(code, secret, action)
+      if (!ok) hostError.value = 'Action refusée. Recréez la salle depuis ce téléphone.'
     }
+    await refresh()
+  } catch {
+    hostError.value = 'Erreur réseau. Réessayez.'
   } finally {
     busy.value = false
   }
@@ -95,7 +102,8 @@ async function runHost(action: 'start' | 'close' | 'leaderboard' | 'next') {
       </button>
     </section>
 
-    <p v-if="loading && !state" class="text-center text-white/70">Synchronisation Supabase…</p>
+    <p v-if="loading && !state" class="text-center text-white/70">Synchronisation…</p>
+    <p v-if="hostError" class="text-center text-sm text-amber-200">{{ hostError }}</p>
 
     <template v-if="state">
       <LeaderboardPanel

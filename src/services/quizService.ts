@@ -26,23 +26,28 @@ type AnswerRow = {
   answered_at: string
 }
 
+type CreateRoomRow = { code: string; host_secret: string; room_id: string }
+type JoinRoomRow = { player_id: string; room_id: string }
+
 export async function createRoom() {
-  const { data, error } = await supabase.rpc('quiz_create_room').single()
+  const { data, error } = await supabase.rpc('quiz_create_room')
   if (error) throw error
-  return data as { code: string; host_secret: string; room_id: string }
+  const row = (Array.isArray(data) ? data[0] : data) as CreateRoomRow | null
+  if (!row?.code) throw new Error('CREATE_ROOM_FAILED')
+  return row
 }
 
 export async function joinRoom(code: string, name: string, team: string, playerId?: string) {
-  const { data, error } = await supabase
-    .rpc('quiz_join_room', {
-      p_code: code,
-      p_name: name,
-      p_team: team,
-      p_player_id: playerId ?? null,
-    })
-    .single()
+  const { data, error } = await supabase.rpc('quiz_join_room', {
+    p_code: code.trim(),
+    p_name: name,
+    p_team: team,
+    p_player_id: playerId ?? null,
+  })
   if (error) throw error
-  return data as { player_id: string; room_id: string }
+  const row = (Array.isArray(data) ? data[0] : data) as JoinRoomRow | null
+  if (!row?.player_id) throw new Error('JOIN_FAILED')
+  return row
 }
 
 export async function submitAnswer(code: string, playerId: string, choiceIndex: number) {
@@ -148,11 +153,13 @@ export async function fetchRoomStateByCode(code: string): Promise<RoomPublicStat
   return buildState(room as RoomRow, code.toUpperCase())
 }
 
-async function buildState(room: RoomRow, code: string): Promise<RoomPublicState> {
-  const [{ data: players }, { data: answers }] = await Promise.all([
+export async function buildState(room: RoomRow, code: string): Promise<RoomPublicState> {
+  const [{ data: players, error: pErr }, { data: answers, error: aErr }] = await Promise.all([
     supabase.from('quiz_players').select('id, name, team, score').eq('room_id', room.id),
     supabase.from('quiz_answers').select('player_id, question_index, choice_index, answered_at').eq('room_id', room.id),
   ])
+  if (pErr) console.error('quiz_players', pErr)
+  if (aErr) console.error('quiz_answers', aErr)
 
   const playerRows = (players ?? []) as PlayerRow[]
   const answerRows = (answers ?? []) as AnswerRow[]
@@ -230,7 +237,9 @@ export function subscribeRoom(roomId: string, code: string, onState: (s: RoomPub
       { event: '*', schema: 'public', table: 'quiz_answers', filter: `room_id=eq.${roomId}` },
       refresh,
     )
-    .subscribe()
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') void refresh()
+    })
 
   void refresh()
 

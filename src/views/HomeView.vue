@@ -4,7 +4,9 @@ import { useRouter } from 'vue-router'
 import QuizLayout from '@/components/QuizLayout.vue'
 import TeamPicker from '@/components/TeamPicker.vue'
 import { DEFAULT_TEAM } from '@/lib/teams'
-import { createRoom } from '@/services/quizService'
+import { setPlayerIdForRoom } from '@/lib/playerStorage'
+import { createRoom, joinRoom } from '@/services/quizService'
+import { supabaseErrorIncludes } from '@/lib/errors'
 
 const router = useRouter()
 const joinCode = ref('')
@@ -12,6 +14,7 @@ const name = ref('')
 const team = ref(DEFAULT_TEAM)
 const error = ref('')
 const loadingHost = ref(false)
+const loadingJoin = ref(false)
 
 async function createGame() {
   error.value = ''
@@ -28,7 +31,7 @@ async function createGame() {
   }
 }
 
-function joinPlayer() {
+async function joinPlayer() {
   const code = joinCode.value.trim()
   if (code.length < 4) {
     error.value = 'Code salle à 4 chiffres requis.'
@@ -38,11 +41,29 @@ function joinPlayer() {
     error.value = 'Indiquez votre prénom ou pseudo.'
     return
   }
-  router.push({
-    name: 'player',
-    params: { code },
-    query: { name: name.value.trim(), team: team.value },
-  })
+  loadingJoin.value = true
+  error.value = ''
+  try {
+    const res = await joinRoom(code, name.value, team.value)
+    setPlayerIdForRoom(code, res.player_id)
+    localStorage.setItem('quizRoomCode', code.toUpperCase())
+    localStorage.setItem('quizPlayerName', name.value.trim())
+    await router.push({
+      name: 'player',
+      params: { code },
+      query: { name: name.value.trim(), team: team.value },
+    })
+  } catch (e: unknown) {
+    if (supabaseErrorIncludes(e, 'GAME_STARTED')) {
+      error.value = 'Cette partie a déjà commencé. Demandez un nouveau code à l’animateur.'
+    } else if (supabaseErrorIncludes(e, 'ROOM_NOT_FOUND')) {
+      error.value = 'Code salle incorrect.'
+    } else {
+      error.value = 'Impossible de rejoindre la battle.'
+    }
+  } finally {
+    loadingJoin.value = false
+  }
 }
 </script>
 
@@ -90,10 +111,11 @@ function joinPlayer() {
 
         <button
           type="button"
-          class="w-full rounded-full bg-white py-4 text-lg font-bold text-fuchsia-700 shadow-lg"
+          class="w-full rounded-full bg-white py-4 text-lg font-bold text-fuchsia-700 shadow-lg disabled:opacity-50"
+          :disabled="loadingJoin"
           @click="joinPlayer"
         >
-          Entrer dans la battle →
+          {{ loadingJoin ? 'Connexion…' : 'Entrer dans la battle →' }}
         </button>
       </div>
     </section>
