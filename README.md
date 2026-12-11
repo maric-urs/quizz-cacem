@@ -32,12 +32,11 @@ Schéma : `quiz_rooms`, `quiz_players`, `quiz_answers` + fonctions RPC (`quiz_cr
 
 Migration : `supabase/migrations/` (appliquée sur le projet lié).
 
-## Vercel
+## Vercel (en ligne)
 
-1. Importer le dépôt GitHub sur [vercel.com](https://vercel.com).
-2. Framework : **Vite**.
-3. Ajouter les variables `VITE_SUPABASE_*` pour Production / Preview.
-4. Déployer.
+**Production :** https://quizz-five-liard.vercel.app  
+**GitHub :** https://github.com/maric-urs/quizz-cacem  
+Projet Vercel `quizz`, relié au dépôt, variables `VITE_SUPABASE_*` configurées.
 
 ```bash
 npm run build
