@@ -2,25 +2,10 @@
 import { RouterLink } from 'vue-router'
 import { QUIZ_TITLE } from '@shared/questions'
 
-import { computed } from 'vue'
-
 defineProps<{
   badge?: string
   showNav?: boolean
 }>()
-
-const supabaseProjectRef = computed(() => {
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-  if (!url) return ''
-  const match = url.match(/https:\/\/([^.]+)\.supabase\.co/)
-  return match?.[1] ?? ''
-})
-
-const supabaseDashboardUrl = computed(() =>
-  supabaseProjectRef.value
-    ? `https://supabase.com/dashboard/project/${supabaseProjectRef.value}`
-    : 'https://supabase.com/dashboard',
-)
 </script>
 
 <template>
@@ -54,14 +39,12 @@ const supabaseDashboardUrl = computed(() =>
           >
             Accueil
           </RouterLink>
-          <a
-            :href="supabaseDashboardUrl"
-            target="_blank"
-            rel="noopener"
+          <RouterLink
+            to="/export"
             class="rounded-full bg-[#5b21b6] px-4 py-2 text-sm font-medium text-white"
           >
-            Supabase · {{ supabaseProjectRef || 'non configuré' }}
-          </a>
+            Export CSV (code organisateur)
+          </RouterLink>
         </nav>
         <p v-else class="mt-1 text-xs text-slate-500">{{ QUIZ_TITLE }}</p>
       </header>

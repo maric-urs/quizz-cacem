@@ -32,7 +32,7 @@ Variables :
 
 Tables : `quiz_rooms`, `quiz_players`, `quiz_answers` · RPC : `quiz_create_room`, `quiz_join_room`, `quiz_submit_answer`, `quiz_host_action` · Realtime activé.
 
-(L’ancien branchement sur **captainwan** a été retiré — ce projet sert à une autre application.)
+**Export CSV (organisateurs)** : `/export` — code salle + **code export** (par défaut `ENAC2026`, modifiable dans la table `quiz_config` Supabase). Aucun accès au dashboard requis.
 
 ## Vercel (en ligne)
 
